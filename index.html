@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maheshpur Bajrang Cricket Club - IPL Auction 2082</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  </head>
+  <body>
+    <!-- Storage Status Indicator -->
+    <div id="storage-status" class="storage-status">
+      <i class="fas fa-database"></i>
+      <span id="storage-method">Loading...</span>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+      <div class="container">
+        <a class="navbar-brand" href="#" onclick="showPage('home')">
+          <i class="fas fa-trophy"></i> Maheshpur Reunion
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="#" onclick="showPage('home')">
+                <i class="fas fa-home"></i> Home
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" onclick="showPage('teams')">
+                <i class="fas fa-users"></i> Teams
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" onclick="showPage('players')">
+                <i class="fas fa-user-plus"></i> Players
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" onclick="showPage('auction')">
+                <i class="fas fa-gavel"></i> Auction
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" onclick="showPage('portfolio')">
+                <i class="fas fa-folder"></i> Portfolio
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" onclick="showPage('results')">
+                <i class="fas fa-chart-bar"></i> Results
+              </a>
+            </li>
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                id="backupDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+              >
+                <i class="fas fa-save"></i> Backup
+              </a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item" href="#" onclick="createBackup()"
+                    ><i class="fas fa-download"></i> Create Backup</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="#"
+                    onclick="document.getElementById('restore-file').click()"
+                    ><i class="fas fa-upload"></i> Restore Backup</a
+                  >
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <a
+                    class="dropdown-item text-warning"
+                    href="#"
+                    onclick="resetApp()"
+                    ><i class="fas fa-refresh"></i> Reset All</a
+                  >
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hidden file input for restore -->
+    <input
+      type="file"
+      id="restore-file"
+      accept=".json"
+      style="display: none"
+      onchange="restoreBackup(this)"
+    />
+
+    <!-- Main Content -->
+    <div style="padding-top: 100px">
+      <!-- Home Page -->
+      <div id="home-page" class="page">
+        <div class="container">
+          <div class="organization-header">
+            <h2>
+              <i class="fas fa-trophy"></i> Maheshpur Bajrang Cricket Club
+            </h2>
+            <p>Session 3 • 2082 B.S.</p>
+          </div>
+          <div class="page-header">
+            <h1><i class="fas fa-cricket-ball"></i> IPL-Style Auction</h1>
+            <p>
+              Professional cricket player auction system with multiple backup
+              options
+            </p>
+          </div>
+
+          <!-- Data Management Controls -->
+          <div class="backup-controls">
+            <div class="row">
+              <div class="col-lg-8 mx-auto">
+                <h5 class="text-white mb-3">
+                  <i class="fas fa-shield-alt"></i> Data Security Options
+                </h5>
+                <div class="row">
+                  <div class="col-md-4 mb-3">
+                    <button class="btn btn-info w-100" onclick="createBackup()">
+                      <i class="fas fa-download"></i><br />
+                      <small>Download Backup</small>
+                    </button>
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <button
+                      class="btn btn-warning w-100"
+                      onclick="document.getElementById('restore-file').click()"
+                    >
+                      <i class="fas fa-upload"></i><br />
+                      <small>Restore Backup</small>
+                    </button>
+                  </div>
+                  <div class="col-md-4 mb-3">
+                    <button
+                      class="btn btn-secondary w-100"
+                      onclick="showStorageInfo()"
+                    >
+                      <i class="fas fa-info-circle"></i><br />
+                      <small>Storage Info</small>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row justify-content-center">
+            <div class="col-lg-8">
+              <div class="card glass-card text-center">
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-4 mb-4">
+                      <div class="card h-100">
+                        <div class="card-body">
+                          <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                          <h5>Setup Teams</h5>
+                          <p class="text-muted">Configure 8 teams with logos</p>
+                          <button
+                            class="btn btn-primary"
+                            onclick="showPage('teams')"
+                          >
+                            Setup Teams
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                      <div class="card h-100">
+                        <div class="card-body">
+                          <i
+                            class="fas fa-user-plus fa-3x text-success mb-3"
+                          ></i>
+                          <h5>Add Players</h5>
+                          <p class="text-muted">
+                            Register players with details
+                          </p>
+                          <button
+                            class="btn btn-success"
+                            onclick="showPage('players')"
+                          >
+                            Add Players
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                      <div class="card h-100">
+                        <div class="card-body">
+                          <i class="fas fa-gavel fa-3x text-warning mb-3"></i>
+                          <h5>Start Auction</h5>
+                          <p class="text-muted">Begin live bidding process</p>
+                          <button
+                            class="btn btn-warning"
+                            onclick="showPage('auction')"
+                          >
+                            Start Auction
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mt-4">
+                    <div class="alert alert-info alert-custom">
+                      <i class="fas fa-info-circle"></i>
+                      <strong>Data Safety:</strong> Your data is automatically
+                      saved. Use the backup feature regularly for extra
+                      security.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teams Page -->
+      <div id="teams-page" class="page" style="display: none">
+        <div class="container">
+          <div class="page-header">
+            <h1><i class="fas fa-users"></i> Team Setup</h1>
+            <p>Configure your 8 cricket teams with names and logos</p>
+          </div>
+
+          <div id="teams-grid" class="row">
+            <!-- Teams will be loaded here -->
+          </div>
+
+          <div class="text-center mt-4">
+            <button
+              class="btn btn-success btn-lg"
+              onclick="showPage('players')"
+            >
+              <i class="fas fa-arrow-right"></i> Next: Add Players
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Enhanced Players Page -->
+      <div id="players-page" class="page" style="display: none">
+        <div class="container">
+          <div class="page-header">
+            <h1><i class="fas fa-user-plus"></i> Player Registration</h1>
+            <p>Add cricket players with complete information</p>
+          </div>
+
+          <div class="row">
+            <div class="col-lg-6">
+              <div class="card">
+                <div class="card-header bg-primary text-white">
+                  <h5><i class="fas fa-plus"></i> Add New Player</h5>
+                </div>
+                <div class="card-body">
+                  <form id="player-form">
+                    <div class="mb-3">
+                      <label class="form-label">Player Name *</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="player-name"
+                        placeholder="Enter full name"
+                        required
+                      />
+                    </div>
+
+                    <div class="row">
+                      <div class="col-md-6 mb-3">
+                        <label class="form-label">Player Role *</label>
+                        <select class="form-control" id="player-role" required>
+                          <option value="">Select Role...</option>
+                          <option value="Batsman">Batsman</option>
+                          <option value="Bowler">Bowler</option>
+                          <option value="WK+Batsman">WK+Batsman</option>
+                          <option value="Allrounder">Allrounder</option>
+                        </select>
+                      </div>
+
+                      <div class="col-md-6 mb-3">
+                        <label class="form-label">Age *</label>
+                        <input
+                          type="number"
+                          class="form-control"
+                          id="player-age"
+                          min="15"
+                          max="50"
+                          placeholder="Age"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label">Address (Optional)</label>
+                      <textarea
+                        class="form-control"
+                        id="player-address"
+                        rows="2"
+                        placeholder="Player's address"
+                      ></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label">Base Price</label>
+                      <input
+                        type="number"
+                        class="form-control"
+                        id="base-price"
+                        min="500"
+                        step="50"
+                        value="500"
+                      />
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label"
+                        >Player Photo (Optional - Max 200KB)</label
+                      >
+                      <input
+                        type="file"
+                        class="form-control"
+                        id="player-photo"
+                        accept="image/*"
+                      />
+                      <div class="form-text">
+                        Recommended: JPG/PNG under 200KB for optimal performance
+                      </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                      <i class="fas fa-plus"></i> Add Player
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-6">
+              <div class="card">
+                <div class="card-header bg-info text-white">
+                  <h5>
+                    <i class="fas fa-list"></i> Registered Players (<span
+                      id="player-count"
+                      >0</span
+                    >)
+                  </h5>
+                </div>
+
+                <div
+                  class="card-body"
+                  style="max-height: 600px; overflow-y: auto"
+                >
+                  <div id="players-list">
+                    <!-- Players will be loaded here -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center mt-4">
+            <button
+              class="btn btn-success btn-lg"
+              onclick="showPage('auction')"
+            >
+              <i class="fas fa-gavel"></i> Start Auction
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Enhanced Auction Page -->
+      <div id="auction-page" class="page" style="display: none">
+        <div class="container-fluid">
+          <div class="page-header text-center">
+            <h1 class="auction-title">
+              <i class="fas fa-gavel glow-icon"></i>
+              <span class="live-text">LIVE</span> AUCTION
+            </h1>
+            <div class="round-display">
+              <span class="round-label">ROUND</span>
+              <span id="auction-round" class="round-number">1</span>
+              <span class="status-text">• BIDDING IN PROGRESS</span>
+            </div>
+          </div>
+
+          <div class="row auction-layout">
+            <!-- Left Side - Player Info -->
+            <div class="col-lg-7">
+              <div class="player-showcase">
+                <div id="current-player-display" class="current-player-card">
+                  <div class="no-player-message">
+                    <i class="fas fa-play-circle fa-3x mb-3"></i>
+                    <h3>Click "Start Auction" to begin</h3>
+                  </div>
+                </div>
+
+                <div class="price-section text-center">
+                  <div class="price-label">CURRENT HIGHEST BID</div>
+                  <div class="current-price" id="current-price-display">
+                    ₹500
+                  </div>
+                </div>
+
+                <div
+                  id="highest-bidder-banner"
+                  class="bidder-banner"
+                  style="display: none"
+                >
+                  <div class="banner-content">
+                    <i class="fas fa-crown crown-icon"></i>
+                    <span class="banner-text">HIGHEST BIDDER:</span>
+                    <span id="highest-bidder-name" class="team-name-highlight"
+                      >Team Name</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side - Bidding Controls -->
+            <div class="col-lg-5">
+              <div class="bidding-panel">
+                <div class="panel-header">
+                  <h3><i class="fas fa-hand-pointer"></i> PLACE YOUR BIDS</h3>
+                </div>
+
+                <div id="bid-buttons-container" class="bid-buttons-grid">
+                  <!-- Team bid buttons will be loaded here -->
+                </div>
+
+                <div class="control-buttons">
+                  <button class="btn btn-sold btn-lg" onclick="soldPlayer()">
+                    <i class="fas fa-check-circle"></i> SOLD
+                  </button>
+                  <button
+                    class="btn btn-unsold btn-lg"
+                    onclick="unsoldPlayer()"
+                  >
+                    <i class="fas fa-times-circle"></i> UNSOLD
+                  </button>
+                  <button class="btn btn-skip btn-lg" onclick="nextPlayer()">
+                    <i class="fas fa-forward"></i> SKIP
+                  </button>
+                </div>
+
+                <div class="auction-controls">
+                  <button class="btn btn-start" onclick="startNewAuction()">
+                    <i class="fas fa-play"></i> Start Auction
+                  </button>
+                  <button class="btn btn-end" onclick="endAuction()">
+                    <i class="fas fa-stop"></i> End Auction
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portfolio Page -->
+      <div id="portfolio-page" class="page" style="display: none">
+        <div class="container">
+          <div class="page-header">
+            <h1><i class="fas fa-folder"></i> Team Portfolios</h1>
+            <p>View players purchased by each team</p>
+          </div>
+
+          <div class="row">
+            <div class="col-lg-4">
+              <div class="card">
+                <div class="card-header bg-primary text-white">
+                  <h5><i class="fas fa-list"></i> Select Team</h5>
+                </div>
+                <div class="card-body">
+                  <select
+                    class="form-select"
+                    id="team-selector"
+                    onchange="showTeamPortfolio(this.value)"
+                  >
+                    <option value="">Choose a team...</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-8">
+              <div id="portfolio-display">
+                <div class="text-center text-muted">
+                  <i class="fas fa-arrow-left fa-3x mb-3"></i>
+                  <p>Select a team to view their portfolio</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Page -->
+      <div id="results-page" class="page" style="display: none">
+        <div class="container">
+          <div class="page-header">
+            <h1><i class="fas fa-chart-bar"></i> Auction Results</h1>
+            <p>Final auction summary and team statistics</p>
+          </div>
+
+          <div class="row justify-content-center">
+            <div class="col-lg-10">
+              <div class="results-table">
+                <div id="results-table-container">
+                  <!-- Results table will be loaded here -->
+                </div>
+              </div>
+
+              <div class="text-center mt-4">
+                <button class="btn btn-primary me-3" onclick="exportToCSV()">
+                  <i class="fas fa-file-csv"></i> Export CSV
+                </button>
+                <button class="btn btn-success" onclick="exportToPDF()">
+                  <i class="fas fa-file-pdf"></i> Export PDF
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loader" class="loader">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-3">Processing...</p>
+    </div>
+
+    <!-- Fireworks Container -->
+    <div id="fireworks-container"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
