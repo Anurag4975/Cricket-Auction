@@ -1,3 +1,6 @@
+html {
+  zoom: 0.8; /* 80% of original size — adjust as needed */
+}
 :root {
   --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   --auction-bg: linear-gradient(
@@ -42,6 +45,7 @@ body {
   color: #2c3e50;
   overflow-x: hidden;
   line-height: 1.6;
+  bac
 }
 
 /* Enhanced Navigation */
@@ -186,11 +190,16 @@ body {
 
 /* ENHANCED AUCTION PAGE - PROFESSIONAL DESIGN */
 #auction-page {
-  background: var(--auction-bg);
+  background: url("Mahespur.png") no-repeat center center;
+  background-size: 130vmin; /* responsive size — scales with viewport */
+  background-color: #000000; /* optional: set a background color */
   min-height: 100vh;
   position: relative;
   overflow: hidden;
   padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #auction-page::before {
@@ -245,6 +254,12 @@ body {
   text-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
   position: relative;
   z-index: 1;
+}
+.auction-title .logo-inline {
+  display: inline-block;
+  height: 2em; /* or adjust to match your font size */
+  vertical-align: middle;
+  margin: 0 0.3em; /* adjust spacing as needed */
 }
 
 .live-text {
@@ -324,7 +339,7 @@ body {
 /* PLAYER SHOWCASE */
 .player-showcase {
   background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(30px);
+  backdrop-filter: blur(10px);
   border-radius: 30px;
   padding: 40px;
   border: 2px solid rgba(255, 255, 255, 0.1);
@@ -579,7 +594,7 @@ body {
 /* BIDDING PANEL */
 .bidding-panel {
   background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(30px);
+  backdrop-filter: blur(10px);
   border-radius: 30px;
   padding: 30px;
   border: 2px solid rgba(255, 255, 255, 0.1);
